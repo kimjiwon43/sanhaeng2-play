@@ -1,0 +1,45 @@
+.panel.summit{width:min(96%,365px);padding:14px;border-color:var(--tone);background:linear-gradient(160deg,#202b4bfa,#10324afc);word-break:keep-all}
+.summit h2,.summit strong{color:var(--tone)}
+.summit .guardian{background:radial-gradient(ellipse closest-side,#477794,#192d48);border-radius:10px;overflow:hidden;line-height:0}
+.guardian canvas{position:static;width:156px;height:auto;pointer-events:none;animation:guardian 2s ease-in-out infinite}
+@keyframes guardian{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.guardian canvas{animation:none}}
+.summit p{font-size:14px;margin:6px auto}
+.summit strong{display:block;font-size:17px}
+.summitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,244px);margin:12px auto}
+.summitGrid button{padding:0;font-size:24px;height:clamp(45px,8vh,69px);margin:0;background-color:#21445b}
+.summitGrid button.on,.summitGrid button.picked{background:#166556;border-color:#91efb0;color:#ffef8c}
+.summitGrid button.bad{background:#9a3845}
+.summitGrid button.middle{opacity:1;background:#102337;color:var(--tone)}
+.summitGrid button.gold{background:#ffcf45;color:#331f31;border-color:#ffefa0}
+.summit footer{display:flex;gap:5px}
+.summit footer button{font-size:13px;padding:2px}
+@media(max-height:535px) and (min-width:520px){
+.panel.summit{display:grid;grid-template-columns:1fr 210px;align-items:center;gap:4px 10px;width:min(98%,580px);padding:8px 12px}
+.summitGrid{margin:0}
+.summitGrid button{height:54px}
+.summit footer{grid-column:1 / 3}
+.summit h2{font-size:18px;margin:0}
+.guardian canvas{width:104px}
+.summit p{font-size:13px}
+}
+.summit .guardian canvas{width:100%;max-width:330px;animation:none;image-rendering:pixelated}
+.summit .guardian{outline:2px solid #10192b;position:relative}
+.summitGrid button{touch-action:manipulation;transition:filter .12s;box-shadow:inset 0 3px #ffffff21,inset 0 -4px #0f2139,0 3px #0c182d}
+.summitGrid button:active{filter:brightness(1.42);transform:translateY(2px)}
+.summitGrid button.completed{opacity:1;background:#123643;color:#7fead5;border-color:#24585c;box-shadow:inset 0 3px #0c2a37}
+.summitGrid button.on,.summitGrid button.picked{text-shadow:0 0 10px #fdda57}
+.summitGrid button.bad{border-color:#ff9b8c}
+.summitGrid button:focus-visible{outline:3px solid var(--tone);outline-offset:1px}
+@media(max-height:535px) and (min-width:520px){.summit .guardian canvas{width:192px}}
+@media(prefers-reduced-motion:no-preference){
+ .summitGrid button.touched{animation:tapGlow .28s ease-out}
+ .summitGrid button.ripple{animation:tapGlow .27s .07s ease-out}
+ .summitGrid button.bad{animation:tapDrop .23s ease-out}
+ .summit.advanced .guardian{animation:summitGlow .62s ease-out}
+ .summit.advanced .summitGrid{animation:newRound .28s ease-out}
+}
+@keyframes tapGlow{from{filter:brightness(1.8);transform:scale(.93)}}
+@keyframes tapDrop{25%,75%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes summitGlow{20%{box-shadow:0 0 16px var(--tone);filter:brightness(1.48)}}
+@keyframes newRound{from{transform:translateY(6px);opacity:.58}}

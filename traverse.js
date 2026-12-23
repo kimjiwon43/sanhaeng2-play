@@ -1,0 +1,311 @@
+'use strict';
+const Traverse=(()=>{
+ const R=RangeEngine,T=Relay.say;
+ const names=['태백산|Taebaek|太白山','오대산|Odae|五台山','속리산|Songni|俗离山','내장산|Naejang|内藏山','금강산|Geumgang|金刚山'];
+ const zones=[
+  ['눈꽃 숲|Frost forest|雪林','빙하 길|Ice trail|冰道','눈사태 고개|Avalanche pass|雪崩岭','설원의 끝|Snow crown|雪冠'],
+  ['전나무 숲|Fir woods|冷杉林','계곡 산사|Forest temple|山寺','흔들리는 숲|Swaying grove|摇曳林','나무의 바다|Sea of trees|林海'],
+  ['돌기둥|Stone pillars|石柱','밧줄 절벽|Rope cliff|绳崖','낙석 지대|Rockfall|落石区','바위 왕관|Stone crown|石冠'],
+  ['붉은 호수|Red lake|红湖','낙엽길|Leaf trail|落叶径','돌풍 계곡|Gust valley|风谷','단풍 능선|Maple crest|枫岭'],
+  ['폭포 아래|Lower falls|瀑布下','수정 동굴|Crystal cave|水晶洞','구름다리|Cloud bridge|云桥','별빛 폭포|Star falls|星瀑']
+ ];
+ const paths=['첫 발자국|First steps|初行','솔바람|Pine breeze|松风','동물의 길|Wild tracks|兽径','안개 너머|Beyond mist|穿雾','별의 길|Starlight|星光','맞바람|Headwind|逆风','비밀 고개|Secret pass|秘岭','거센 물결|Surge|激流','깊은 밤|Midnight|深夜','마지막 봉우리|Last summit|终峰'];
+ const guide=[
+  '미끄러지는 화살표가 발판 위에 올 때 탭|Tap as the sliding arrow crosses the ledge|箭头滑到踏板上时点击',
+  '통나무가 고정된 화살표 아래에 오면 탭|Tap when the log passes under the arrow|木头移到箭头下方时点击',
+  '길게 눌러 매달리고 초록일 때 놓기|Hold to swing, release on green|按住荡绳，变绿松手',
+  '길게 눌러 활강하고 발판 위에서 놓기|Hold to glide, release over the ledge|按住滑翔，到踏板上方松手',
+  '탭으로 솟구친 뒤 초록일 때 다시 탭|Tap to rise, tap again on green|点击跃起，变绿再点一次'
+ ];
+ const tasks=[
+ '정밀 착지 3연속|3 precise in a row|连续精准3次','별 5개|5 stars|5颗星','동물 6마리|6 rescues|救援6次','실수 5회 이하|5 misses or less|失误≤5','별 15개|15 stars|15颗星',
+ '정밀 착지 6연속|6 precise in a row|连续精准6次','동물 3마리|3 rescues|救援3次','정밀 착지 8연속|8 precise in a row|连续精准8次','별 10개|10 stars|10颗星','실수 3회 이하|3 misses or less|失误≤3'];
+ function medal(a){
+   return [a.best>=3,a.stars>=5,a.friends>=6,a.miss<=5,a.stars>=15,a.best>=6,a.friends>=3,a.best>=8,a.stars>=10,a.miss<=3][a.r]
+ }
+ const local=s=>T(...s.split('|'));
+ const title=()=>T('다섯 산 종주','Five Ranges','五山穿越');
+ const profile=()=>save.traverse??={trips:{},best:{},last:0};
+ const count=k=>Array.from({length:10},(_,j)=>!!profile().best[k*10+j]).filter(Boolean).length;
+ const total=()=>names.reduce((n,_,i)=>n+count(i),0);
+ const link=()=>btn(title(),'rangeHub');
+ const format=s=>(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+ let k=0,g=null,input=null,banner='',until=0,stamp=false,award=false;
+ const busy=()=>mode==='rangePlay';
+ const step=143,world=i=>-i*step;
+ const active=()=>mode.startsWith('range');
+ const card=(s,id,flag=false)=>btn(s,id,flag);
+ function message(s,sec=.85){banner=s;until=now+sec}
+ function screen(name){
+   mode=name;ui.dataset.mode=name;aim=queue=input=null;fly=null;
+   const d=profile();
+   if(name==='rangeHub'){
+     k=d.last;
+     ui.innerHTML=panel(title()+'　'+total()+'/50',T('퍼즐 없는 산행 · 산마다 10개 코스','No puzzles · 10 trails per range','纯登山 · 每座山10条路线'),
+       ...names.map((n,i)=>card((count(i)===10?'★ ':'')+local(n)+'　'+count(i)+'/10<small>'+local(zones[i][0])+'　'+(d.trips[i]?T('이어서','Resume','继续')+' '+d.trips[i].i+'/96':local(zones[i][3]))+'</small>','rangeK'+i,i===k)),
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):'',Outfit.link(),card(T('홈','Home','首页'),'home'));
+     names.forEach((_,i)=>{
+       const button=ui.querySelector('[data-id="rangeK'+i+'"]');
+       const label=document.createElement('span');
+       label.innerHTML=button.innerHTML;button.classList.add('panorama');
+       button.replaceChildren(RangeArt.postcard(i),label)
+     })
+   }else if(name==='rangeList'){
+     const trip=d.trips[k],done=count(k);
+     ui.innerHTML=panel(local(names[k]),local(guide[k])+'<small>'+T('화면 또는 스페이스 · 24칸마다 쉼터','Tap or Space · Camp every 24','点击或空格 · 每24步休息')+'</small>',
+       trip?card(T('이어 오르기','Resume','继续')+' '+(trip.r+1)+' · '+trip.i+'/96','rangeResume',true):'',
+       '<section class="rgTrails">'+paths.map((n,i)=>{
+         const best=d.best[k*10+i];
+         return '<button data-id="rangeR'+i+'" '+(i>done||trip?'disabled':'')+' class="'+(i===done&&!trip?'gold':'')+'">'+(i+1)+' '+local(n)+'<small>'+(best?(best.medal?'★ ':'✓ ')+best.score+(best.seals?' ◆'+best.seals:''):i>done?'—':local(tasks[i]))+'</small></button>'
+       }).join('')+'</section>',trip?card(T('코스 다시 선택','Change trail','更换路线'),'rangeDiscard'):'',card(title(),'rangeHub'))
+   }else if(name==='rangeDiscard'){
+     ui.innerHTML=panel(T('코스를 포기할까요?','Leave this trail?','放弃路线？'),local(names[k])+' · '+d.trips[k].i+'/96',card(T('취소','Cancel','取消'),'rangeList',true),card(T('이 코스 진행만 삭제','Discard current progress','仅删除当前路线进度'),'rangeErase'))
+   }else if(name==='rangePlay'){
+     const a=g.a;
+     ui.innerHTML='<div id="bar"><div class="tag">'+local(names[k])+' · '+(a.r+1)+'</div><div class="hud">'+local(zones[k][Math.floor(a.i/24)])+' '+a.i+'/96<progress value="'+a.i+'" max="96"></progress></div><button data-id="rangePause" aria-label="'+T('일시정지','Pause','暂停')+'">Ⅱ</button></div><div id="foot"><span class="tag">'+local(guide[k])+'</span></div><aside class="hikeGuide"><b>'+local(paths[a.r])+'　'+a.i+'/96</b><ol>'+zones[k].map((z,j)=>'<li class="'+(a.i>=j*24+24?'past':a.i>=j*24?'next':'')+'">'+local(z)+'<b>'+(j*24+24)+'</b></li>').reverse().join('')+'</ol><div>'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'</div></aside>';
+   }else if(name==='rangePause'){
+     ui.innerHTML=panel(local(names[k])+' · '+g.a.i+'/96',local(guide[k])+'<small>'+T('공중 고리에서 한 번 더 탭 · 3개마다 안전줄 +1','Tap in a ring · 3 earn a rope','空中点圆环 · 每3个获得安全绳')+'</small><small>'+T('깃발 양끝에서 도전 · 6번 중 4번 성공하면 광석 +2','Flag edges start a trial · 4 of 6 earn 2 ore','旗台两侧挑战 · 六次中四次得2矿石')+'</small><small>'+T('별은 가장자리, 동물은 중앙 착지','Land on the edge for stars, center for friends','边缘摘星，中央救援')+'</small>',card(T('계속 오르기','Resume','继续'),'rangeResume',true),row(card(save.sound?'♫ ON':'♫ OFF','rangeSound'),card(title(),'rangeHub')),card('홈','home'))
+   }else if(name==='rangeCamp'){
+     ui.innerHTML=panel(T('능선 쉼터','Trail camp','山脊营地')+' · '+g.a.i+'/96',local(zones[k][Math.floor(g.a.i/24)])+'<br>'+(medal(g.a)?'★ ':'☆ ')+local(tasks[g.a.r])+'<small>'+T('다음 쉼터까지 한 가지 효과를 골라요.','Pick a perk until the next camp.','选择到下个营地前的增益。')+'</small>',
+       card(T('등산화 · 착지 범위 +6','Boots · Landing +6','登山鞋 · 着陆 +6'),'rangeP1',true),
+       card(T('솔잎차 · 움직임 15% 느리게','Tea · Motion −15%','松针茶 · 减速15%'),'rangeP2'),
+       card(T('가벼운 짐 · 착지마다 +25점','Light pack · +25 per jump','轻装 · 每步 +25分'),'rangeP3'),card(title(),'rangeHub'))
+   }else if(name==='rangeWin'){
+     const a=g.a;
+     ui.innerHTML=panel(local(names[k])+' · '+T('완등!','Summit!','登顶！'),local(paths[a.r])+'　'+format(a.time)+'<span class="winScore">'+a.score.toLocaleString('en-US')+'<i>pt</i></span><span class="winMark'+(medal(a)?' got':'')+'">'+(medal(a)?'★ ':'☆ ')+local(tasks[a.r])+'</span><span class="trailStats"><b>★ '+a.stars+'</b><b>♥ '+a.friends+'</b><b>◎ '+(a.rings||0)+'</b><b>◆ '+(a.seals||0)+'/4</b></span><small>'+(a.levelUp?'Lv.'+Outfit.level()+' ↑ · ':'')+T('최고 연속','Best streak','最高连击')+' '+a.best+' · '+T('실수','Misses','失误')+' '+a.miss+(stamp||award?' · '+T('도토리','Acorns','橡果')+' +'+((stamp?20:0)+(award?10:0)):'')+'</small>',
+       total()===50?card(T('종주 기념식','Celebration','庆典'),'rangeEnd',true):a.r<9?card(T('다음 코스','Next trail','下一条')+' · '+local(paths[a.r+1]),'rangeR'+(a.r+1),true):card(title(),'rangeHub',true),Outfit.link(),row(card(T('코스 목록','Trail list','路线列表'),'rangeList'),card('홈','home')))
+   }else if(name==='rangeEnd'){
+     ui.innerHTML=panel('▲ ▲ ▲ ▲ ▲',T('다섯 산의 길을 모두 이었어요.','All five ranges are connected.','五山之路已连通。')+'<br>50/50 · 4,800 '+T('구간','steps','段')+'<small>'+names.map(local).join(' · ')+'<br>★ '+Object.values(d.best).filter(v=>v.medal).length+'/50　'+T('최고 기록 합계','Best times','最佳总时间')+' '+format(Object.values(d.best).reduce((n,v)=>n+v.time,0))+'</small>',card(title(),'rangeHub',true),card('홈','home'))
+   }
+ }
+ function start(r){
+   const d=profile();if(d.trips[k]||r>count(k)||r<0||r>=10)return;
+   d.trips[k]=R.fresh(k,r);Outfit.apply(d.trips[k]);store();resume()
+ }
+ function resume(){
+   banner='';g=R.create(profile().trips[k]);RangeFx.reset();screen(g.a.camp?'rangeCamp':'rangePlay');
+   if(busy()&&g.a.i%24===0)RangeFx.heading(local(zones[k][g.a.i/24]),local(names[k])+' · '+local(paths[g.a.r])+' · '+(g.a.i/24+1)+'/4')
+ }
+ // Rules stay in the engine. Compare its state before and after to add feedback.
+ function lifted(was){if(was!=='flight'&&g.state==='flight')RangeFx.launch(k,g.from,world(g.a.i))}
+ function act(id){
+   if(id==='rangeHub'||id==='rangeList'||id==='rangeDiscard')screen(id);
+   else if(/^rangeK[0-4]$/.test(id)){k=Number(id.at(-1));profile().last=k;store();screen('rangeList')}
+   else if(/^rangeR[0-9]$/.test(id))start(Number(id.at(-1)));
+   else if(id==='rangeResume')resume();
+   else if(id==='rangeErase'&&mode==='rangeDiscard'){delete profile().trips[k];store();screen('rangeList')}
+   else if(id==='rangePause')pause();
+   else if(id==='rangeSound'){save.sound=!save.sound;store();screen('rangePause')}
+   else if(id==='rangeEnd'&&total()===50)screen('rangeEnd');
+   else if(/^rangeP[123]$/.test(id)&&mode==='rangeCamp'){
+     g.a.perk=Number(id.at(-1));g.a.camp=false;store();resume()
+   }
+ }
+ function pause(){if(busy()){g.reset();store();screen('rangePause')}}
+ function back(){
+   if(busy())pause();
+   else if(mode==='rangePause')resume();
+   else if(mode==='rangeHub')screens('home');
+   else screen(mode==='rangeDiscard'?'rangeList':'rangeHub');
+   return true
+ }
+ function down(id){
+   if(!busy()||input!==null)return;
+   unlock();input=id;
+   if(g.catchRing()){ping(94,.2);ping(101,.24,.04,.08);return}
+   const was=g.state;g.down();lifted(was)
+ }
+ function up(id,cancel=false){
+   if(!busy()||id!==input)return;
+   input=null;if(cancel&&g.state==='hold')g.reset();else{const was=g.state;g.up();lifted(was)}
+ }
+ function tick(dt){
+   const a=g.a,seals=a.seals||0,hits=a.detour?.hits,streak=a.streak,ropes=a.ropes,spot=g.end,ledge=g.landing,stars=a.stars,friends=a.friends,rings=a.rings||0,fell=g.state;
+   const event=g.tick(dt);if(!event)return;
+   if(event==='retry'){input=null;return}
+   if(g.state==='fall'){
+     RangeFx.fall(fell==='flight'?spot:g.from,world(a.i+(fell==='flight'?1:0)));store();ping(42);message(event==='slide'?T('눈사태!','Avalanche!','雪崩！'):event==='rock'?T('낙석!','Rockfall!','落石！'):T('다시 도전','Try again','再试一次'),.55);return
+   }
+  
+   RangeFx.land(k,g.from+clamp(spot-ledge,-60,60),world(a.i),{precise:a.streak>streak,streak:a.streak,star:a.stars>stars,friend:a.friends>friends,ring:(a.rings||0)>rings,label:T('정중앙','Perfect','完美')});
+   if(a.ropes>ropes)RangeFx.pop('◈ +1',g.from,world(a.i)-104,'#8fe9ff',16);
+   const f=Outfit.field();
+   if(event==='star')f.stars++;
+   if(event==='friend'){f.friends++;if(a.outfit?.includes('jade'))save.nuts+=2}
+   if(event==='ring')f.rings++;
+   if(a.i%12===0){
+     save.wood++;
+     if(a.i%24===0)save.ore+=a.outfit?.includes('coal')?3:1;
+     if(a.i===96&&a.tools?.pouch){save.wood+=a.tools.pouch;save.ore+=a.tools.pouch}
+   }
+   ping(68+Math.min(a.streak,10));
+   if(event==='friend'||event==='star'){ping(93,.3,.05,.09);message(event==='star'?'★ +200':'♥ +350')}
+   if(event==='pass')message(T('고개 통과','Pass crossed','越过山口')+' · '+a.i+'/96');
+   if(event==='ring')message('◎ +300 · '+a.rings);
+   if(event==='safe')message(T('안전길 · 안전줄','Safe · Rope','安全路线 · 安全绳')+' '+a.ropes+'/5');
+   if(a.seals>seals){
+     save.ore+=2;ping(84,.2);ping(91,.3,.045,.12);ping(96,.5,.04,.24);
+     message(T('◆ 성공! 광석 +2','◆ Ore +2','◆ 矿石 +2')+' · +800',1.4)
+   }else if(a.detour?.hits>hits)ping(80+2*a.detour.hits,.25,.04,.07);
+   if(event==='camp'){a.camp=true;screen('rangeCamp')}
+   else if(event==='summit'){
+     const d=profile(),id=k*10+a.r,old=d.best[id];
+     stamp=!old;
+     if(stamp)save.nuts+=20;
+     award=medal(a)&&!old?.medal;if(award)save.nuts+=10;
+     const lv=Outfit.level();
+     d.best[id]={seals:Math.max(a.seals||0,old?.seals||0),medal:!!old?.medal||medal(a),score:Math.max(old?.score||0,a.score),time:Math.min(old?.time??Infinity,a.time)};
+     a.levelUp=Outfit.level()>lv;
+     delete d.trips[k];screen('rangeWin');ping(94,.5,.05,.2)
+   }else screen('rangePlay');
+   store()
+ }
+ // Stats sit just under the DOM bar, whose height depends on notch and layout.
+ let barKey='',barEnd=64;
+ function statTop(){
+   const id=[W,H,S,g.a.i].join();
+   if(id!==barKey){barKey=id;barEnd=(ui.querySelector('#bar')?.getBoundingClientRect().bottom||60)/S}
+   return Math.max(barEnd+5,H*.108)
+ }
+ function render(){
+   const inTrip=['rangePlay','rangeCamp','rangePause','rangeWin'].includes(mode);
+   const a=inTrip?g.a:null;
+   const eased=busy()&&g.state==='flight'?Math.min(1,g.f/g.duration()):0;
+   RangeArt.scene(k,a?.r||0,Math.min((a?.i||0)+eased*eased*(3-2*eased),(Math.floor((a?.i||0)/24)+1)*24-.001),now,k===0&&busy()&&g.next().danger);
+   if(!busy()){
+     if(mode==='rangeWin'||mode==='rangeEnd'){
+       c.save();c.translate(W/2,H*.8);
+       RangeArt.platform(k,0,0,230,{rest:true,i:96},false,now);
+       face=1;squirrel(22,-6,77,'cheer',0,now%1);
+       drawFriend(c,['hare','tit','bear','fox','owl'][k],-25,-26,48,now,1);
+       c.restore();
+       RangeFx.sparks();
+       for(let j=0;j<66;j++)box(j*73%W,(now*83+j*101)%H,4,8,['#ffcc56','#75fadc','#ff8880'][j%3])
+     }
+     box(0,0,W,H,'#07193143');return
+   }
+   const b=g.next(),m=g.meter(),y=H*.724,flight=g.state==='flight',fall=g.state==='fall';
+   const u=flight?Math.min(1,g.f/g.duration()):0;
+   const cam=step*u*u*(3-2*u),base=y+cam;
+   const target=flight?g.landing:m.goal,point=flight?g.end:m.path;
+   const dir=b.dir;
+   const blend=clamp(m.u/.46,0,1),ease=blend*blend*(3-2*blend);
+   const moveX=g.from+(point-g.from)*ease;
+   const crouch=k===0?clamp((point-b.x)*.26,-29,29):0;
+   const liftHeight=(k===2?43-24*Math.cos(m.offset*.014):k===3?54+53*Math.min(m.u,1):k===4?77*Math.sin(Math.min(2,m.u)*Math.PI/2):0)*ease;
+   const [jx,jy]=RangeFx.shake(),sink=RangeFx.dip();
+   c.save();c.translate(W/2+Math.round(jx),Math.round(jy));
+   box(-W/2-9,-9,W+18,H+18,'#07183714');
+   if(a.r===3)for(let j=0;j<10;j++)box(-W/2,H*.22+j*10,W,20,'#e1f6ff22');
+   if(a.r===6){
+     for(let i=0;i<18;i++){
+       const d=i%2?1:-1;
+       box(d*(W/2-15-i%5*5),i*47%H,9,32,'#78e5ffb0')
+     }
+   }
+   for(let j=-1;j<=5;j++){
+     const l=g.levels[a.i+j];if(!l)continue;
+     const x=j===1?target:l.x,v=base-j*step;
+     if(v<-65||v>H+55)continue;
+     if(j>=2&&a.r===3&&j>2)continue;
+     if(j===1&&k===1){box(x-32,v-105,3,104,ink);box(x+30,v-105,3,104,ink)}
+     RangeArt.platform(k,x,j?v:v+sink,l.width,l,j===1,now)
+   }
+   let x=g.from,v=base;
+   if(k===0&&!flight&&!fall){
+     x+=crouch;
+     if(b.danger&&a.assist<2){
+       const h=clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1);
+       box(-83,base+84,166,10,ink);box(-80,base+86,160*h,6,'#ff7354')
+     }
+   }
+   if(!flight&&!fall&&g.state==='hold'){
+     if(k===2){
+       x=moveX;v=base-liftHeight;
+       c.beginPath();c.moveTo(b.x,base-260);c.lineTo(x,v-18);c.lineWidth=5;c.strokeStyle=ink;c.stroke();c.lineWidth=2;c.strokeStyle='#ffdf74';c.stroke()
+     }else{
+       x=moveX;v=base-liftHeight;
+       box(x-28,v-59,56,7,ink);box(x-25,v-60,50,5,'#ff772e');box(x-9,v-67,18,14,'#ffb742')
+     }
+   }
+   if(!flight&&!fall&&g.state==='boost'){
+     x=moveX;v=base-liftHeight;
+     for(let i=0;i<8;i++)box(x-10+i*3,v,2,base-v+9*Math.sin(now*9+i),'#97ecff')
+   }
+   if(!flight&&!fall){
+     const ready=g.state==='ready'&&k>=2;
+     const shade=m.prize?'#ffec57':m.ok?'#85ffb0':'#ffcb5a';
+     if(!ready){
+       box(target-g.radius(),base-step+9,g.radius()*2,5,'#1a334c');
+       box(target-g.radius()+2,base-step+10,g.radius()*2-4,3,'#71ffc4');
+       text('▼',point,base-step-43,25,shade);
+       for(let n=1;n<9;n++){
+         const p=n/9;box(x+(point-x)*p-2,v+(base-step-v)*p-116*p*(1-p),4,4,shade)
+       }
+     }else text(k===4?'↑ ↑':'↕',target,base-step-54,21,'#ffdf8d');
+     if(m.rock&&!ready){box(target-15,base-step-127+95*(m.u%2),30,26,ink);text('!',target,base-step-107+95*(m.u%2),20,'#ff724b')}
+   }
+   if(b.fork){
+     for(const sign of [-1,1])box(target+sign*22+(sign<0?-36:0),base-step+8,36,7,'#ffd357');
+     box(target-21,base-step+8,42,7,'#71ffc4')
+   }
+   if((b.spring||g.wild()&&k===1)&&!fall){
+     const radius=flight?34-14*Math.sin(u*Math.PI):23+Math.sin(now*5)*2;
+     const midX=k>=2?point:(g.from+point)*.5;
+     const midY=base-step*.5-67-liftHeight*.5-24;
+     for(let i=0;i<24;i++){
+       const r=(g.caught||g.spark&&k===1)?radius*(1+u):radius;
+       const angle=i*Math.PI/12+now;
+       box(midX+Math.cos(angle)*r-2,midY+Math.sin(angle)*r-2,5,5,(g.caught||g.spark&&k===1)?'#91ffba':'#ffdf55')
+     }
+     if(!flight&&!g.wild())text(T('점프 중 한 번 더 탭','Tap again in flight','空中再点一次'),0,statTop()+53,16,'#ffec98')
+   }
+   if(flight){
+     const sx=k>=2?moveX:g.from+crouch;
+     x=sx+(g.end-sx)*u;
+     v=base-step*u-270*u*(1-u)-liftHeight*(1-u)
+   }
+   if(fall){v+=g.f*g.f*455;x+=dir*g.f*31}
+   face=dir;
+   const standing=!flight&&!fall&&!['hold','boost'].includes(g.state),settle=RangeFx.landing(),[wide,tall]=fall?[1,1]:RangeFx.pose(u,flight);
+   if(flight)for(let j=1;j<7;j++){
+     // Ribbon that brightens with the precision streak.
+     const q=Math.max(0,u-.06-j*.05),sx=k>=2?moveX:g.from+crouch,tx=sx+(g.end-sx)*q,ty=base-step*q-270*q*(1-q)-liftHeight*(1-q),s=9-j;
+     box(tx-s/2,ty-24-s/2,s,s,(a.streak>=5?'#ffdc4a':a.streak>=2?'#a9ffd6':'#ffffff')+['c0','96','70','50','34','1e'][j-1])
+   }
+   if(standing)box(x-20,v+sink-4,40,4,'#1b203a66');
+   c.save();c.translate(Math.round(x),Math.round(v-4+(standing?sink:0)));c.scale(wide,tall);
+   squirrel(0,0,55,flight?'jump':fall?'hurt':g.state==='hold'?'glide':settle<1?'land':'idle',fall?g.f*2:0,flight?u:settle);
+   c.restore();
+   RangeFx.world(base+world(-a.i));
+   if(flight&&g.spark)for(let j=0;j<12;j++){
+     const angle=now*4+j*1.57,r=14+j*2;
+     box(x+Math.cos(angle)*r,v-26+Math.sin(angle)*r,4,4,j%2?'#fffbd1':'#ffd249')
+   }
+   if(b.fork||g.wild()){
+     const hint=b.fork?T('중앙 안전줄 · 양끝 도전','Center: rope · Edges: trial','中间安全绳 · 两侧挑战'):
+       [T('첫 중앙에 탭','First center tap','首次居中点击'),T('공중에서 탭','Tap in flight','空中点击'),
+       (g.side()>0?'→ ':'← ')+T('가장자리','Edge','边缘'),T('중앙 지나 놓기','Release past center','过中点松手'),T('두 번째 꾹 유지','Hold 2nd tap','按住第二次')][k]
+       +'  ◆ '+(a.detour.hits>=4?'✓ '+a.detour.hits:a.detour.hits+'/4')+' · '+(a.detour.end-a.i);
+     box(-146,statTop()+34,292,27,'#0c2138ed');text(hint,0,statTop()+53,15,'#ffe783');
+     if(g.wild()&&k===2)text('◆',target+g.side()*27,base-step+32,16,'#ffeb73')
+   }else if(now<until&&!b.spring)text(banner,0,statTop()+56,17,'#fff899');
+   if(k===0&&b.danger&&!flight&&!fall&&a.assist<2){
+     text(T('눈사태','Avalanche','雪崩'),0,base+78,15,'#ffd0a8');
+     for(let j=0;j<24;j++){
+       const w=j*19%W-W/2,h=H-110*clamp(m.u/(2.65+(a.outfit?.includes('snow')?(a.perk===2?.85:1)/b.span:0)),0,1)+Math.sin(j+now*3)*15;
+       box(w,h,21,H-h,'#b1daeb');box(w,h,20,8,'#fff');
+     }
+   }
+   RangeFx.overlay();
+   const top=statTop();
+   const cells=[['★ '+a.stars,'#ffdc4a',52],['♥ '+a.friends,'#ff9fae',48],['◈ '+a.ropes+'/5','#8fe9ff',62],['×'+a.streak,a.streak>=5?'#ffdc4a':a.streak>=2?'#a9ffd6':'#b9c7d8',46],[a.score.toLocaleString('en-US'),'#fff6d8',78]];
+   let left=-cells.reduce((n,v)=>n+v[2]+4,-4)/2;
+   for(const [label,color,wide] of cells){
+     box(left+2,top,wide-4,26,'#0c2036dd');box(left,top+2,wide,22,'#0c2036dd');box(left+4,top+23,wide-8,2,color);
+     text(label,left+wide/2,top+18,14,color,0);left+=wide+4
+   }
+   c.restore()
+ }
+ return {statTop,active,busy,screen,link,act,back,tick,pause,down,up,render,get game(){return g}}
+})();
