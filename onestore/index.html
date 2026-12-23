@@ -1,0 +1,184 @@
+<!doctype html><html lang=ko><meta charset=utf-8><base href="../"><meta name="robots" content="noindex"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>산행 Ⅱ · 북한산 · 설악산 · 한라산 · 지리산 · 월출산</title>
+<style>
+@font-face{font-family:g;src:url(Galmuri11.woff2)}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#102e3b;color:#fff7cd;font:16px g,sans-serif;overflow:hidden}
+canvas,#ui{position:fixed;inset:0;width:100%;height:100%}
+canvas{image-rendering:pixelated}
+#ui{pointer-events:none;display:flex;align-items:center;justify-content:center;padding: max(8px,var(--safe-top,env(safe-area-inset-top))) 12px max(12px,var(--safe-bottom,env(safe-area-inset-bottom)))}
+button{pointer-events:auto;font:inherit;font-weight:bold;background:#18394d;color:#fff7cf;border:3px solid #122039;border-radius:10px;box-shadow:inset 0 3px #ffffff30,0 4px #102338;padding:11px 14px;min-height:44px;cursor:pointer}
+button:active{transform:translateY(3px)}button:disabled{opacity:.65}
+.gold{background:linear-gradient(#ffdd65 48%,#ffc13d 49%);color:#472338;box-shadow:inset 0 4px #fff49d,0 4px #8b4223,0 7px #2a2031}
+.row{display:flex;justify-content:center;align-items:center;gap:8px}
+#bar{position:absolute;top:max(10px,var(--safe-top,env(safe-area-inset-top)));display:flex;justify-content:space-between;width:min(94%,570px);align-items:flex-start;gap:6px}
+#foot{position:absolute;bottom:max(23px,var(--safe-bottom,env(safe-area-inset-bottom)));width:min(93%,390px);text-align:center}
+#foot .gold{width:82%;font-size:21px;margin:12px auto}
+#foot button:not(.gold){font-size:14px}
+.tag,.hud{background:#102839ee;border:2px solid #ffe098;border-radius:10px;padding:9px 13px;display:inline-block;font-size:14px;line-height:1.45}
+.hud{flex:1;text-align:center;white-space:nowrap}
+progress{display:block;width:100%;height:7px;accent-color:#ffce48;margin-top:4px}
+.panel{pointer-events:auto;text-align:center;width:min(94%,355px);background:#16374df7;border:3px solid #ffd078;box-shadow:0 0 0 4px #162438,0 10px 0 #101d2b88;border-radius:16px;padding:17px;max-height:96%;overflow:auto;touch-action:pan-y}
+.panel *{touch-action:pan-y}
+h2{margin:2px 0 10px;color:#ffda67;font-size:24px}p{line-height:1.55;font-size:15px;margin:10px 0;white-space:pre-line}
+.panel button{width:100%;margin:5px 0}
+small{word-break:keep-all;color:#aff1d5;display:block;font-size:13px;margin-top:4px}
+#tip{position:absolute;top:22%;text-shadow:2px 2px #18263d;font-weight:bold;font-size:20px;text-align:center}
+@media(max-height:530px){#foot{bottom:10px}#foot .gold{margin:4px;width:55%;font-size:16px}#foot .row{display:inline-flex}#foot button:not(.gold){font-size:12px;padding:6px}#foot{width:95%}.panel{width:min(95%,490px);padding:9px}h2{font-size:20px}p{margin:5px}#bar{top:5px;width:96%;max-width:none}.hud{flex:none;font-size:12px}.tag{font-size:12px;padding:5px 9px}}
+#ui[data-mode=home] #foot .row button{flex:1;padding:10px 3px;font-size:clamp(11px,3.45vw,14px);white-space:nowrap}
+#ui[data-mode=home] #foot .row{width:100%;gap:5px}
+#ui[data-mode=home] #foot .gold{width:100%}
+#ui[data-mode=play] #foot .tag{background:#102839ed;border-color:#93d2c9;box-shadow:0 3px #0f2332}
+#tip{color:#ffe687;text-shadow:0 2px #172035;filter:drop-shadow(0 2px 0 #172137)}
+@media(max-width:365px){.tag,.hud{font-size:12px;padding:8px 6px}#bar{gap:3px}#ui[data-mode=home] #foot .gold{font-size:17px}}
+@media(max-height:530px){#ui[data-mode=home] #foot{display:flex;gap:8px;align-items:center}#ui[data-mode=home] #foot .row{width:57%}#ui[data-mode=home] #foot .gold{width:43%}#ui[data-mode=home] #foot .row button{font-size:12px}}
+#tip{top:calc(69px + var(--safe-top,env(safe-area-inset-top)));font-size:clamp(12px,3.8vw,16px);pointer-events:none}
+#tip:not(:empty){background:#11283af5;padding:5px 12px;border:2px solid #80b7af;border-radius:8px;animation:reward .82s both}
+@keyframes reward{0%{transform:translateY(5px)}75%{opacity:1}100%{opacity:0;transform:translateY(-4px)}}
+#ui[data-mode=pause] button[data-id=abandon]{color:#ffcab7;background:#28384a;font-size:14px}
+.trailStats{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.trailStats b{font-size:14px;padding:7px 9px;color:#ffde81;background:#102438;border-radius:6px}
+.trailStats b:nth-child(2){color:#ffad9b}
+#ui[data-mode=pause] small{text-wrap:balance;line-height:1.65}
+#ui[data-mode=routes] button small{text-wrap:balance}
+button.gold small{color:#553016}
+button:focus-visible{outline:3px solid white;outline-offset:2px}
+#storage{position:fixed;bottom:calc(4px + var(--safe-bottom,env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);font-size:12px;background:#602332;color:white;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+#ui[data-mode=routes] .panel{padding:14px 12px}
+#ui[data-mode=routes] .panel>button{padding:10px 5px;line-height:1.35}
+#ui[data-mode=routes] .panel>button small{font-size:12px}
+#ui[data-mode=routes] .seasons+small{margin:8px 0}
+@media(max-height:650px){#ui[data-mode=routes] p{font-size:13px;margin:6px 0}}
+.panel{overscroll-behavior:contain;scrollbar-color:#f6cc70 #14283c}
+@media(prefers-reduced-motion:reduce){#ui *{animation:none!important;transition:none!important}}
+.viewRow{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:11px 2px;border-bottom:1px solid #ffffff22;font-size:14px}
+.viewRow span{white-space:nowrap}
+.hikeGuide{display:none}
+@media(min-width:900px) and (min-aspect-ratio:13/10) and (min-height:500px){
+ .hikeGuide{display:block;position:absolute;right:3vw;top:50%;transform:translateY(-50%);width:clamp(170px,16vw,225px);background:#102a40e8;border:2px solid #92c7c4;border-radius:13px;box-shadow:0 4px #102039;padding:15px;font-size:clamp(12px,1vw,15px);color:#f8de92}
+ .hikeGuide ol{display:flex;flex-direction:column;gap:18px;margin:16px 0 16px 4px;padding:0;border-left:2px solid #7897a3}
+ .hikeGuide li{display:flex;align-items:center;gap:9px;margin-left:-6px;color:#bdd0d5}
+ .hikeGuide li:before{content:'';background:#426079;width:10px;height:10px;flex-shrink:0;box-shadow:0 0 0 2px #102739;transform:rotate(45deg)}
+ .hikeGuide b{margin-left:auto}
+ .hikeGuide .past{color:#88efcb}.hikeGuide .past:before{background:#88efcb}
+ .hikeGuide .next{color:#ffe184}.hikeGuide .next:before{background:#ffca54}
+ .hikeGuide div{padding-top:10px;border-top:1px solid #6b8794}
+}
+@media(min-width:850px) and (min-height:460px){
+ #ui[data-mode=routes] .panel:has([data-id=start]){width:690px;display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:18px 22px}
+ #ui[data-mode=routes] .panel>*:is(h2,p,.seasons,small,.row){grid-column:1/-1;margin:0}
+ #ui[data-mode=routes] .panel>button{margin:0}
+ #ui[data-mode=routes] .panel>[data-id=rangeHub]{grid-column:1/-1}
+ #ui[data-mode=routes] .panel>button[data-id=start]{grid-column:1/-1}
+}
+.rgTrails{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.rgTrails button{padding:6px 3px;margin:0;font-size:14px}
+#ui[data-mode=rangeList] .panel{width:min(94%,420px)}
+#ui[data-mode=rangePlay] .hud{font-size:13px}
+#ui[data-mode=rangePlay] #bar{align-items:center}
+#ui[data-mode=home] #foot .launchRow [data-id=rangeHub]{background:linear-gradient(#b8552c,#863029);color:#fff2be;border-color:#ffd67b}
+@media(max-width:450px){#ui[data-mode=home] #foot .launchRow button{font-size:12px!important}.launchRow{gap:4px!important}#ui[data-mode=rangePlay] #bar .tag{padding:8px 4px;font-size:11px}}
+@media(max-height:530px){#ui[data-mode=home] #foot .launchRow{width:55%}#ui[data-mode=home] #foot .row{width:45%}}
+@media(min-height:610px){
+ #ui[data-mode=rangeWin],#ui[data-mode=rangeEnd]{align-items:flex-start;padding-top:4dvh}
+ #ui[data-mode=rangeWin] .panel,#ui[data-mode=rangeEnd] .panel{max-height:66dvh}
+}
+@media(max-width:360px){
+ #ui[data-mode=home] #foot .launchRow button[data-id=rangeHub]{font-size:12px!important;white-space:nowrap}
+}
+/* Five Ranges: menus slide in, and the summit is seen before its score card. */
+#ui:is([data-mode=rangeHub],[data-mode=rangeList],[data-mode=rangeCamp],[data-mode=rangeEnd]) .panel{animation:arrive .24s ease-out both}
+#ui[data-mode=rangeWin] .panel{animation:arrive .42s 1.15s ease-out both}
+@keyframes arrive{0%{opacity:0;visibility:hidden;transform:translateY(16px)}1%{visibility:visible}100%{opacity:1;visibility:visible;transform:none}}
+.winScore{display:block;color:#ffe48a;font-size:34px;line-height:1.3;text-shadow:0 3px #8b4223}
+.winScore i{font-size:15px;font-style:normal;margin-left:6px}
+.winMark{display:inline-block;font-size:14px;padding:4px 11px;border-radius:8px;background:#0f2638;color:#a9bccb}
+.winMark.got{background:#ffd257;color:#5a2b1c}
+#ui[data-mode=rangeWin] .trailStats{margin:9px 0 4px}
+.trailStats b:nth-child(3){color:#9fe9ff}.trailStats b:nth-child(4){color:#d9b8ff}
+@media(min-height:531px){
+ #ui[data-mode=home] #foot .launchRow{flex-wrap:wrap}
+ #ui[data-mode=home] #foot .launchRow .gold{order:-1;flex:1 0 100%;font-size:20px!important;margin:0 0 7px;padding:12px 3px}
+}
+@media(min-width:900px) and (min-aspect-ratio:13/10){
+ #ui[data-mode=rangeWin]{justify-content:flex-start;align-items:center;padding:12px 12px 12px 7vw}
+ #ui[data-mode=rangeWin] .panel{max-height:96%}
+}
+#intro{position:fixed;inset:0;z-index:60;background:#0b1626 url(ridges.png) center/cover;display:flex;justify-content:center;cursor:pointer;transition:opacity .42s}
+#intro::before{content:'';position:absolute;inset:0;background:#081423d9;backdrop-filter:blur(14px)}
+#intro.leaving{opacity:0;pointer-events:none}
+#intro video{position:relative;width:100%;height:100%;object-fit:cover;max-width:calc(100dvh*.5625 + 60px)}
+#intro button{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,var(--safe-top,env(safe-area-inset-top)));background:#0c2036c9;border-color:#ffe098;font-size:14px;padding:8px 14px}
+#intro p{position:absolute;bottom:max(20px,var(--safe-bottom,env(safe-area-inset-bottom)));margin:0;padding:8px 16px;border-radius:20px;background:#0c2036d9;color:#ffe9a8;font-size:14px;pointer-events:none}
+#ui[data-mode=home] .launchRow .gold{animation:beckon 2.4s ease-in-out infinite}
+@keyframes beckon{50%{filter:brightness(1.1);box-shadow:inset 0 4px #fff49d,0 4px #8b4223,0 7px #2a2031,0 0 24px #ffd75a90}}
+.ledger{display:grid;gap:5px;margin:10px 0}
+.ledger div{display:grid;grid-template-columns:4.4em 1fr auto auto 1.2em;align-items:center;gap:7px;background:#102b40;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left}
+.ledger b{color:#ffe184}.ledger i{font-style:normal;color:#ffd24a;letter-spacing:-1px}.ledger s{text-decoration:none;color:#3f5b70}
+.ledger em{font-style:normal;color:#aff1d5;text-align:right}.ledger u{text-decoration:none;color:#3f5b70}.ledger u.got{color:#ff7a5c}
+.stamps{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stamps span{font-size:12px;padding:5px 9px;border:2px dashed #4d6c80;border-radius:20px;color:#8ea7b6}
+.stamps .got{border:2px solid #ff8a66;color:#ffd9c6;background:#7a2f2c}
+#ui[data-mode=win] .panel{animation:reveal .3s .8s both}
+@keyframes reveal{0%{opacity:0;visibility:hidden}1%{visibility:visible}100%{opacity:1;visibility:visible}}
+#ui .panel>button.panorama{position:relative;overflow:hidden;padding:0;min-height:60px;isolation:isolate}
+#ui .panorama canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-1}
+#ui .panorama span{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:7px 14px;text-align:left;color:#fff6d0;text-shadow:0 2px #0c1c2e,0 0 6px #0c1c2e;background:linear-gradient(90deg,#0c2036e8 25%,#0c203699 62%,#0c203612)}
+#ui .panorama small{color:#c9f7e2;margin-top:3px}
+#ui[data-mode=photo] #foot .row button{white-space:nowrap;padding-inline:14px;flex:0 0 auto}
+#ui[data-mode=photo] #foot .row .gold{flex:1}
+#ui .village button:not(:disabled) small{color:#5a3420}
+#ui .village nav button:not(:disabled) small{color:inherit}
+#ui .village aside{min-width:62px}
+#ui .village article [data-id^=pet-]:disabled{min-height:0;padding:2px;background:none;border-color:transparent;box-shadow:none;font-size:12px}
+#ui[data-mode=win]{animation:dim .4s .8s both}
+@keyframes dim{from{background:transparent}}
+@media(min-width:1240px) and (min-height:531px){#ui .languages{top:14px}}
+@media(min-width:900px) and (min-height:531px){
+ #ui .languages{right:18px}
+ #ui:is([data-mode=store],[data-mode=book],[data-mode=goals],[data-mode=album],[data-mode=records]) .panel{width:min(92%,560px)}
+ #ui .village{width:min(92%,560px)}
+ .village canvas.room{max-width:380px}
+}
+#settings{position:fixed;inset:0;z-index:50;background:#081423c9;display:flex;align-items:center;justify-content:center;padding:14px;color:#fff6d0;animation:rise .2s}
+@keyframes rise{from{opacity:0}}
+#settings .panel{width:min(100%,380px);max-height:94dvh;overflow:auto;pointer-events:auto}
+#settings .setRow,#settings label{display:flex;align-items:center;gap:8px;min-height:50px;border-top:1px solid #87a8ad44;font-size:15px;text-align:left}
+#settings .setRow span,#settings label span{flex:1;min-width:58px}
+#settings .setRow button{width:auto;margin:0;padding:8px 12px;font-size:14px;min-height:44px;min-width:52px}
+#settings [aria-pressed=true]{background:#ffda72;color:#162538}
+#settings input{flex:2.4;min-width:0;height:44px;accent-color:#ffcf52}
+#settings label b{width:1.6em;text-align:right;color:#ffe184}
+#settings small{display:block;margin:12px 0;line-height:1.6}
+.promise{margin:12px 0 4px;color:#ffeab0;font-size:14px;text-align:center;text-shadow:0 2px #14243a}
+.opened{display:block;color:#ffe184!important;font-size:14px;margin:4px 0 8px}
+.grade{font-style:normal;font-size:11px;color:#ffcf52;margin-left:0;letter-spacing:.5px}.grade s{text-decoration:none;color:#ffffff40}
+.detour{margin-top:12px;padding-top:8px;border-top:1px solid #87a8ad55}
+#ui .detour button{font-size:13px;padding:7px 8px;margin:5px 0;background:#1a3b52;box-shadow:none}
+#ui .skipBoss{background:none;border-color:transparent;box-shadow:none;font-size:13px;color:#c4d8de;margin:6px 0 0;padding:10px}
+#ui #heroBubble{position:absolute;width:112px;min-height:0;margin:0;padding:0;transform:translateX(-50%);background:none;border:0;box-shadow:none;overflow:visible}
+#heroBubble span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 11px 6px;font-size:12px;font-weight:normal;line-height:1.2;color:#fff1b9;background:#0d2a40d8;border:solid #ffd77a;border-width:2px 0}
+.heroGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+#ui .heroGrid button{margin:0;padding:6px 5px 9px;min-width:0}
+.heroGrid canvas{position:static;display:block;width:100%;height:auto;max-width:120px;margin:0 auto;image-rendering:pixelated}
+.heroGrid b{display:block;font-size:16px}.heroGrid small{font-size:12px;text-wrap:balance}
+#ui .heroGrid [aria-pressed=true]{border-color:#ffda72;background:#2a5a63;box-shadow:0 0 0 3px #ffda7255}
+#ui .heroGrid [aria-pressed=true] b:after{content:' ✓';color:#ffda72}
+@media(max-height:530px){#ui[data-mode=hero] .panel{width:min(96%,640px)}.heroGrid{grid-template-columns:repeat(4,1fr);margin:6px 0}.heroGrid canvas{max-width:92px}#heroBubble span{padding:3px 8px;font-size:11px}}
+@media(max-height:350px){.heroGrid canvas{max-width:74px}#ui[data-mode=hero] .panel h2,#ui[data-mode=hero] .panel>small{margin:2px 0}#ui[data-mode=hero] .gold{margin:4px 0;padding:7px}#ui .heroGrid button{padding:3px 3px 6px}}
+.steep{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 4px;grid-column:1/-1}
+#ui .steep button{margin:0;padding:9px 4px;font-size:14px}
+#ui .steep [aria-pressed=true]{background:#ffda72;color:#162538}
+#ui .steep [data-id=steep-1][aria-pressed=true]{background:#d9543c;color:#fff6d0;border-color:#ffd67b}
+.steepNote{display:block;color:#ffb39c!important;grid-column:1/-1}
+.grade.peak{color:#ff8a66;margin-right:5px}
+#settings .mover p{margin:8px 0;font-size:14px;line-height:1.55}
+#settings .mover button,.moveFile{width:100%;margin:6px 0}
+#settings .moveFacts{padding:8px;background:#0d2436;border-radius:8px;text-align:center}.moveFacts b{color:#ffda72}
+#settings textarea{box-sizing:border-box;width:100%;padding:9px;font:12px/1.4 monospace;color:#fff6d0;background:#0d2436;border:2px solid #87a8ad;border-radius:8px;resize:none;word-break:break-all;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#settings label.moveFile{display:flex;justify-content:center;border:2px dashed #87a8ad88;border-radius:8px;cursor:pointer}
+#settings .moveFile input{position:absolute;width:1px;height:1px;opacity:0;flex:none}
+</style>
+<link href="village.css?v=56" rel="stylesheet"><link href="town.css?v=56" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
+<link rel="stylesheet" href="journal.css?v=56"><link rel="stylesheet" href="trek.css?v=56"><link rel="stylesheet" href="boss.css?v=56"><link rel="stylesheet" href="quests.css?v=56"><link rel="stylesheet" href="kit.css?v=56"><link rel="stylesheet" href="explore.css?v=56"><link rel="stylesheet" href="expedition.css?v=56"><link rel="stylesheet" href="lantern.css?v=56"><link rel="stylesheet" href="outfit.css?v=56"><link rel="stylesheet" href="skin.css?v=56">
+<script id="game" type="application/json">["transfer.js?v=56","settings.js?v=56","heroes.js?v=56","trail-squirrel.js?v=56","scenery.js?v=56","friends.js?v=56","workshop.js?v=56","village.js?v=56","landmarks.js?v=56","seorak.js?v=56","town.js?v=56","halla.js?v=56","jiri.js?v=56","wolchul.js?v=56","decor.js?v=56","journal.js?v=56","weather.js?v=56","trek.js?v=56","ridge.js?v=56","boss.js?v=56","quests.js?v=56","kit.js?v=56","camp.js?v=56","explore.js?v=56","langtown.js?v=56","langextra.js?v=56","langmain.js?v=56","locale.js?v=56","relay.js?v=56","atlas.js?v=56","expedition.js?v=56","moves.js?v=56","lookouts.js?v=56","passage.js?v=56","passage-seeds.js?v=56","lantern.js?v=56","range.js?v=56","range-art.js?v=56","range-fx.js?v=56","pass.js?v=56","ads.js?v=56","traverse.js?v=56","outfit.js?v=56","intro.js?v=56","skin.js?v=56","walk.js?v=56","hazards.js?v=56","game.js?v=56"]</script><script type="module" src="onestore.js?v=56"></script>
+</html>
