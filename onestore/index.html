@@ -112,10 +112,11 @@ button:focus-visible{outline:3px solid white;outline-offset:2px}
 #ui[data-mode=home] .launchRow .gold{animation:beckon 2.4s ease-in-out infinite}
 @keyframes beckon{50%{filter:brightness(1.1);box-shadow:inset 0 4px #fff49d,0 4px #8b4223,0 7px #2a2031,0 0 24px #ffd75a90}}
 .ledger{display:grid;gap:5px;margin:10px 0}
-.ledger div{display:grid;grid-template-columns:4.4em 1fr auto auto 1.2em;align-items:center;gap:7px;background:#102b40;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left}
+.ledger div{display:grid;grid-template-columns:minmax(4.4em,max-content) 1fr auto auto 1.2em;align-items:center;gap:7px;background:#102b40;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left}
 .ledger b{color:#ffe184}.ledger i{font-style:normal;color:#ffd24a;letter-spacing:-1px}.ledger s{text-decoration:none;color:#3f5b70}
 .ledger em{font-style:normal;color:#aff1d5;text-align:right}.ledger u{text-decoration:none;color:#3f5b70}.ledger u.got{color:#ff7a5c}
-.stamps{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+@media(max-width:380px){.ledger div{grid-template-columns:1fr auto auto 1.2em}.ledger span{grid-row:2;grid-column:1/-1}}
 .stamps span{font-size:12px;padding:5px 9px;border:2px dashed #4d6c80;border-radius:20px;color:#8ea7b6}
 .stamps .got{border:2px solid #ff8a66;color:#ffd9c6;background:#7a2f2c}
 #ui[data-mode=win] .panel{animation:reveal .3s .8s both}
@@ -178,7 +179,7 @@ button:focus-visible{outline:3px solid white;outline-offset:2px}
 #settings label.moveFile{display:flex;justify-content:center;border:2px dashed #87a8ad88;border-radius:8px;cursor:pointer}
 #settings .moveFile input{position:absolute;width:1px;height:1px;opacity:0;flex:none}
 </style>
-<link href="village.css?v=56" rel="stylesheet"><link href="town.css?v=56" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
-<link rel="stylesheet" href="journal.css?v=56"><link rel="stylesheet" href="trek.css?v=56"><link rel="stylesheet" href="boss.css?v=56"><link rel="stylesheet" href="quests.css?v=56"><link rel="stylesheet" href="kit.css?v=56"><link rel="stylesheet" href="explore.css?v=56"><link rel="stylesheet" href="expedition.css?v=56"><link rel="stylesheet" href="lantern.css?v=56"><link rel="stylesheet" href="outfit.css?v=56"><link rel="stylesheet" href="skin.css?v=56">
-<script id="game" type="application/json">["transfer.js?v=56","settings.js?v=56","heroes.js?v=56","trail-squirrel.js?v=56","scenery.js?v=56","friends.js?v=56","workshop.js?v=56","village.js?v=56","landmarks.js?v=56","seorak.js?v=56","town.js?v=56","halla.js?v=56","jiri.js?v=56","wolchul.js?v=56","decor.js?v=56","journal.js?v=56","weather.js?v=56","trek.js?v=56","ridge.js?v=56","boss.js?v=56","quests.js?v=56","kit.js?v=56","camp.js?v=56","explore.js?v=56","langtown.js?v=56","langextra.js?v=56","langmain.js?v=56","locale.js?v=56","relay.js?v=56","atlas.js?v=56","expedition.js?v=56","moves.js?v=56","lookouts.js?v=56","passage.js?v=56","passage-seeds.js?v=56","lantern.js?v=56","range.js?v=56","range-art.js?v=56","range-fx.js?v=56","pass.js?v=56","ads.js?v=56","traverse.js?v=56","outfit.js?v=56","intro.js?v=56","skin.js?v=56","walk.js?v=56","hazards.js?v=56","game.js?v=56"]</script><script type="module" src="onestore.js?v=56"></script>
+<link href="village.css?v=57" rel="stylesheet"><link href="town.css?v=57" rel="stylesheet"><canvas></canvas><div id=ui></div><div id=storage role=status hidden></div>
+<link rel="stylesheet" href="journal.css?v=57"><link rel="stylesheet" href="trek.css?v=57"><link rel="stylesheet" href="boss.css?v=57"><link rel="stylesheet" href="quests.css?v=57"><link rel="stylesheet" href="kit.css?v=57"><link rel="stylesheet" href="explore.css?v=57"><link rel="stylesheet" href="expedition.css?v=57"><link rel="stylesheet" href="lantern.css?v=57"><link rel="stylesheet" href="outfit.css?v=57"><link rel="stylesheet" href="skin.css?v=57">
+<script id="game" type="application/json">["transfer.js?v=57","settings.js?v=57","heroes.js?v=57","trail-squirrel.js?v=57","scenery.js?v=57","friends.js?v=57","workshop.js?v=57","village.js?v=57","landmarks.js?v=57","seorak.js?v=57","town.js?v=57","halla.js?v=57","jiri.js?v=57","wolchul.js?v=57","decor.js?v=57","journal.js?v=57","weather.js?v=57","trek.js?v=57","ridge.js?v=57","boss.js?v=57","quests.js?v=57","kit.js?v=57","camp.js?v=57","explore.js?v=57","langtown.js?v=57","langextra.js?v=57","langmain.js?v=57","locale.js?v=57","relay.js?v=57","atlas.js?v=57","expedition.js?v=57","moves.js?v=57","lookouts.js?v=57","passage.js?v=57","passage-seeds.js?v=57","lantern.js?v=57","range.js?v=57","range-art.js?v=57","range-fx.js?v=57","pass.js?v=57","ads.js?v=57","traverse.js?v=57","outfit.js?v=57","intro.js?v=57","skin.js?v=57","walk.js?v=57","hazards.js?v=57","game.js?v=57"]</script><script type="module" src="onestore.js?v=57"></script>
 </html>
