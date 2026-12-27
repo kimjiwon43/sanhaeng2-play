@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "산행 2: 다람쥐의 작은 모험",
+  "short_name": "산행 2",
+  "description": "다람쥐와 함께 다섯 산을 오르는 한 손 등반 게임. 다양한 산길과 종주 코스에 도전하세요.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#102e3b",
+  "theme_color": "#102e3b",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "../about/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
